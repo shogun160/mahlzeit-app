@@ -9,7 +9,14 @@
 // unveraendert.
 
 import { escapeHtml } from '../util/escape.js';
-import { loadJarvis, setJarvisConfig, clearJarvis, isJarvisConfigured, DEFAULT_ENTITY } from '../jarvis/store.js';
+import {
+  loadJarvis,
+  setJarvisConfig,
+  clearJarvis,
+  isJarvisConfigured,
+  isInsecureHaUrl,
+  DEFAULT_ENTITY,
+} from '../jarvis/store.js';
 import { getItems, errorMessage } from '../jarvis/ha-client.js';
 import { pullJarvis } from '../jarvis/sync.js';
 
@@ -68,6 +75,11 @@ export function wireHomeAssistantSection(rootEl, { onToast, onRemoved, onSummary
       entity: field('entity')?.value,
       token: tokenInput?.value,
     });
+    // Normalisierte Adresse ins Feld zurueckschreiben, damit sichtbar ist,
+    // was tatsaechlich benutzt wird.
+    const urlInput = field('url');
+    const savedUrl = loadJarvis().url;
+    if (urlInput && urlInput.value !== savedUrl) urlInput.value = savedUrl;
     if (tokenInput && tokenInput.value) {
       tokenInput.value = '';
       tokenInput.placeholder = '•••••••• (gespeichert)';
@@ -77,8 +89,19 @@ export function wireHomeAssistantSection(rootEl, { onToast, onRemoved, onSummary
   };
 
   body.querySelectorAll('[data-ha-field]').forEach((input) => {
-    input.addEventListener('change', save);
+    input.addEventListener('change', () => {
+      save();
+      if (input.dataset.haField === 'url') warnIfInsecure();
+    });
   });
+
+  // Android laesst unverschluesseltes http in der App nicht durch — ohne
+  // Hinweis bliebe nur ein ratloses "nicht erreichbar".
+  const warnIfInsecure = () => {
+    if (isInsecureHaUrl(loadJarvis().url)) {
+      onToast('Hinweis: http:// wird von Android blockiert. Nutze https://.', { duration: 4000 });
+    }
+  };
 
   const busy = (btn, on) => {
     if (!btn) return;
@@ -100,7 +123,9 @@ export function wireHomeAssistantSection(rootEl, { onToast, onRemoved, onSummary
       const open = items.filter((it) => it.status === 'needs_action').length;
       onToast(`Verbindung ok · ${open} ${open === 1 ? 'offener Eintrag' : 'offene Einträge'}`);
     } catch (err) {
-      onToast(errorMessage(err));
+      onToast(isInsecureHaUrl(loadJarvis().url)
+        ? `${errorMessage(err)} http:// wird von Android blockiert — nutze https://.`
+        : errorMessage(err), { duration: 4000 });
     } finally {
       busy(btn, false);
     }

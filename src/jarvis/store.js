@@ -70,9 +70,29 @@ export function unlockJarvis() {
   saveJarvis();
 }
 
+// Bringt die eingetippte HA-Adresse in eine nutzbare Form:
+//   - ohne Schema → https:// davor (Android blockiert http ohnehin)
+//   - Nabu-Casa-Adressen → nur der Host; ein mitkopierter Pfad wie
+//     /lovelace/0 oder ein Port fuehrte sonst ins Leere
+//   - sonst nur abschliessende Slashes weg
+// http:// bleibt stehen (lokale Adresse kann gewollt sein); den Hinweis
+// darauf zeigt das Formular.
+export function normalizeHaUrl(input) {
+  let url = String(input ?? '').trim();
+  if (!url) return '';
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) url = `https://${url}`;
+  const nabu = url.match(/^(https?:\/\/[^/?#:]*ui\.nabu\.casa)(?=[:/?#]|$)/i);
+  if (nabu) return nabu[1];
+  return url.replace(/\/+$/, '');
+}
+
+export function isInsecureHaUrl(url) {
+  return /^http:\/\//i.test(String(url ?? ''));
+}
+
 export function setJarvisConfig({ url, entity, token }) {
   const j = loadJarvis();
-  j.url = String(url ?? '').trim().replace(/\/+$/, '');
+  j.url = normalizeHaUrl(url);
   j.entity = String(entity ?? '').trim() || DEFAULT_ENTITY;
   // Leeres Token-Feld heisst "nicht geaendert" — das Feld zeigt den
   // gespeicherten Token nie an, also kommt er auch nicht zurueck.

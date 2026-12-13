@@ -10,7 +10,7 @@ globalThis.localStorage = {
 
 const { state } = await import('../state.js');
 const { customKeyFor, removeCustomItem } = await import('../shopping-list/custom-items.js');
-const { JARVIS_STORAGE_KEY, loadJarvis, setJarvisConfig, clearJarvis } = await import('./store.js');
+const { JARVIS_STORAGE_KEY, loadJarvis, setJarvisConfig, clearJarvis, normalizeHaUrl, isInsecureHaUrl } = await import('./store.js');
 const { initJarvis, pullJarvis, reconcileJarvis } = await import('./sync.js');
 
 let failures = 0;
@@ -18,6 +18,22 @@ function check(name, cond, detail) {
   if (cond) console.log('  OK  ', name);
   else { failures++; console.error('  FAIL', name, detail ? `-> ${detail}` : ''); }
 }
+
+// ---- URL-Normalisierung ----
+const urlCases = [
+  ['abcd1234.ui.nabu.casa', 'https://abcd1234.ui.nabu.casa'],
+  ['https://abcd1234.ui.nabu.casa/lovelace/0', 'https://abcd1234.ui.nabu.casa'],
+  ['https://abcd1234.ui.nabu.casa:443/', 'https://abcd1234.ui.nabu.casa'],
+  ['  https://abcd1234.ui.nabu.casa?x=1 ', 'https://abcd1234.ui.nabu.casa'],
+  ['ha.example.de/', 'https://ha.example.de'],
+  ['http://192.168.1.10:8123/', 'http://192.168.1.10:8123'],
+  ['', ''],
+];
+for (const [input, expected] of urlCases) {
+  const got = normalizeHaUrl(input);
+  check(`URL "${input}" → "${expected}"`, got === expected, got);
+}
+check('http:// als unsicher erkannt', isInsecureHaUrl('http://192.168.1.10:8123') && !isInsecureHaUrl('https://x.ui.nabu.casa'));
 
 // ---- HA-Mock ----
 const ha = {

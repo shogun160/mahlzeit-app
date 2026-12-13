@@ -688,7 +688,7 @@ function attachHandlers() {
   });
 
   wireHomeAssistantSection(rootEl, {
-    onToast: (msg) => showToast(msg),
+    onToast: (msg, opts) => showToast(msg, opts),
     onRemoved: () => rerenderOpenSheet(),
     onSummary: () => updateSectionSummary('homeassistant'),
   });
