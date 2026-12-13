@@ -1079,3 +1079,71 @@ button.rezepte-import__status--action {
 button.rezepte-import__status--action:active {
   opacity: 0.7;
 }
+
+/* Versionsanzeige unter "Über". Dezent, aber gross genug fuer einen Long-Press
+   (min-height = Touch-Target) — darauf liegt die Freischaltung des
+   Home-Assistant-Abschnitts. user-select: none, damit der lange Druck keine
+   Textauswahl startet. */
+.settings-version {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  margin-top: 4px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.8125rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Versteckter Abschnitt "Home Assistant" (Jarvis-Import). */
+.ha-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ha-form__hint {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.ha-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ha-form__label {
+  font-size: 0.8125rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.ha-form__input {
+  min-height: var(--touch-target-min);
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 0.9375rem;
+}
+.ha-form__input:focus {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+.ha-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ha-form__actions .settings-action-btn {
+  min-height: var(--touch-target-min);
+}
+.ha-form__actions .settings-action-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ha-form__remove {
+  color: var(--md-sys-color-error);
+}

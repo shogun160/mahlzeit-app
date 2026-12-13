@@ -13,6 +13,18 @@ import { rerollAll } from '../dashboard/reroll.js';
 import { showToast } from '../util/toast.js';
 import { renderRezepteSectionBody, buildRezepteSummary, wireRezepteSection } from './rezepte-section.js';
 import { openUpdateSheet } from './update-sheet.js';
+import {
+  renderHomeAssistantSectionBody,
+  buildHomeAssistantSummary,
+  wireHomeAssistantSection,
+} from './homeassistant-section.js';
+import { isJarvisUnlocked, unlockJarvis } from '../jarvis/store.js';
+
+// Versionsanzeige im Ueber-Abschnitt. Kommt zur Build-Zeit aus build.gradle
+// (vite.config.js → define). Long-Press darauf schaltet den versteckten
+// Home-Assistant-Abschnitt frei.
+const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '';
+const UNLOCK_PRESS_MS = 2000;
 
 const TRANSITION_MS = 250;
 const SWIPE_THRESHOLD_PX = 55;
@@ -210,7 +222,10 @@ function renderShell() {
               <span class="settings-link__label">GitHub</span>
               <svg class="settings-link__external" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h560v-280h80v280q0 33-23.5 56.5T760-120H200Zm188-212-56-56 372-372H560v-80h280v280h-80v-144L388-332Z"/></svg>
             </a>
+            ${APP_VERSION ? `<div class="settings-version" data-role="app-version">Version ${APP_VERSION}</div>` : ''}
           `)}
+
+          ${isJarvisUnlocked() ? section('homeassistant', 'Home Assistant', renderHomeAssistantSectionBody()) : ''}
         </div>
       </div>
       <dialog class="settings-info-dialog" data-role="portions-info-dialog" aria-labelledby="portions-info-title">
@@ -305,6 +320,7 @@ function summaryFor(key) {
     return label;
   }
   if (key === 'rezepte') return buildRezepteSummary();
+  if (key === 'homeassistant') return buildHomeAssistantSummary();
   return '';
 }
 
@@ -671,7 +687,55 @@ function attachHandlers() {
     onToast: (msg) => showToast(msg),
   });
 
+  wireHomeAssistantSection(rootEl, {
+    onToast: (msg) => showToast(msg),
+    onRemoved: () => rerenderOpenSheet(),
+    onSummary: () => updateSectionSummary('homeassistant'),
+  });
+  attachVersionLongPress();
+
   attachCloseSwipe();
+}
+
+// Zeichnet das offene Sheet neu, ohne Slide-Animation: is-open wird gesetzt,
+// bevor der Browser das erste Mal malt, also gibt es keine Transition.
+// Gebraucht, wenn ein Abschnitt dazukommt oder wegfaellt (Home Assistant).
+function rerenderOpenSheet() {
+  renderShell();
+  rootEl.querySelector('.settings-overlay')?.classList.add('is-open');
+}
+
+// Long-Press (2 s) auf die Versionsanzeige schaltet den Home-Assistant-
+// Abschnitt frei. Bewusst ohne jeden sichtbaren Hinweis — das Feature ist fuer
+// andere Nutzer unsichtbar.
+function attachVersionLongPress() {
+  const el = rootEl.querySelector('[data-role="app-version"]');
+  if (!el) return;
+  let timer = null;
+  const cancel = () => {
+    clearTimeout(timer);
+    timer = null;
+  };
+  el.addEventListener('pointerdown', () => {
+    cancel();
+    timer = setTimeout(() => {
+      timer = null;
+      const wasUnlocked = isJarvisUnlocked();
+      unlockJarvis();
+      collapsedSections.delete('homeassistant');
+      if (!wasUnlocked) {
+        showToast('Home Assistant freigeschaltet');
+        rerenderOpenSheet();
+      }
+      requestAnimationFrame(() => {
+        rootEl.querySelector('[data-section-body="homeassistant"]')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }, UNLOCK_PRESS_MS);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => el.addEventListener(type, cancel));
+  // Kein Kontextmenue / keine Textauswahl beim langen Druck.
+  el.addEventListener('contextmenu', (ev) => ev.preventDefault());
 }
 
 // Handler fuer die Profil-Liste (Etappe 3): jede Row oeffnet das Detail-Sheet,

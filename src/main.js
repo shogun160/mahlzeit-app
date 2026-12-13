@@ -21,6 +21,7 @@ import { rebuildDishes } from './data/dishes.js';
 import { setNativeNightMode } from './native/theme-plugin.js';
 import { installSliderScrollGuard } from './util/slider-guard.js';
 import { installOverlayBlur } from './util/overlay-blur.js';
+import { initJarvis, pullJarvis, scheduleReconcile, flushReconcile } from './jarvis/sync.js';
 import { Capacitor } from '@capacitor/core';
 import { EdgeToEdge } from '@capawesome/capacitor-android-edge-to-edge-support';
 
@@ -157,6 +158,11 @@ function refresh() {
 
   // Auto-Save nach jedem Render — zentraler Punkt.
   saveState();
+
+  // Jarvis-Abgleich (HA-Einkaufsliste): jede Aenderung an Haken oder eigenen
+  // Zutaten endet in refresh() — hier zentral angestossen, statt an jeder
+  // Stelle einzeln. Entprellt; ohne HA-Konfiguration ein No-op.
+  scheduleReconcile();
 }
 
 // Sheets einmalig mounten. Sheet triggert bei internen Änderungen ein
@@ -265,6 +271,17 @@ import('./data/remote-updates.js').then(({ performAutoCheck }) => {
   performAutoCheck().then(() => {
     if (state.remoteHasUpdates) refresh();
   }).catch(() => { /* silent */ });
+});
+
+// Jarvis-Import aus Home Assistant: beim Start und bei jeder Rueckkehr in den
+// Vordergrund still abholen. Ohne Konfiguration passiert nichts — kein
+// Request. Beim Wechsel in den Hintergrund einen anstehenden Abgleich sofort
+// abschicken, damit er nicht bis zum naechsten Aufwachen liegen bleibt.
+initJarvis({ onChange: refresh });
+pullJarvis();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') pullJarvis();
+  else flushReconcile();
 });
 
 // Onboarding-Auto-Open beim allerersten App-Start. Wizard setzt onboardingSeen
