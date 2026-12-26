@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// Gradle sucht diese Werte kuenftig nicht mehr selbst im Hauptprojekt (Fehler ab
+// Gradle 10), deshalb hier ausdruecklich aus variables.gradle uebernehmen.
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
 // Signing-Config aus android/keystore.properties laden. Datei ist gitignored,
 // enthaelt Store/Key-Passwoerter. Fehlt sie (z.B. auf CI ohne Secrets), faellt
 // der Release-Build zurueck auf 'kein signingConfig' — dann waere die APK
@@ -71,12 +80,6 @@ android {
     }
 }
 
-repositories {
-    flatDir{
-        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
-    }
-}
-
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
@@ -86,7 +89,6 @@ dependencies {
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
-    implementation project(':capacitor-cordova-android-plugins')
 }
 
 apply from: 'capacitor.build.gradle'

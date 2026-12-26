@@ -1,4 +1,5 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
+import { ensureLocalNetwork } from '../native/local-network.js';
 
 // Minimaler Client fuer die drei todo-Services der Home-Assistant-REST-API.
 //
@@ -20,7 +21,7 @@ const TIMEOUT_MS = 8000;
 export class HaError extends Error {
   constructor(kind, status = 0) {
     super(kind);
-    this.kind = kind;     // 'auth' | 'not-found' | 'http' | 'network'
+    this.kind = kind;     // 'auth' | 'not-found' | 'http' | 'network' | 'permission'
     this.status = status;
   }
 }
@@ -31,6 +32,8 @@ async function post(cfg, path, body) {
     Authorization: `Bearer ${cfg.token}`,
     'Content-Type': 'application/json',
   };
+
+  if (!(await ensureLocalNetwork(url).catch(() => true))) throw new HaError('permission');
 
   let status;
   let data;
@@ -98,6 +101,7 @@ export function errorMessage(err) {
   switch (err?.kind) {
     case 'auth': return 'Token ungültig oder ohne Berechtigung.';
     case 'not-found': return 'Liste nicht gefunden — Entität prüfen.';
+    case 'permission': return 'Bitte in den App-Einstellungen „Geräte in der Nähe“ erlauben.';
     case 'network': return 'Home Assistant nicht erreichbar.';
     default: return `Fehler von Home Assistant${err?.status ? ` (${err.status})` : ''}.`;
   }
