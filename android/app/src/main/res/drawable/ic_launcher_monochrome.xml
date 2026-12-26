@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Einfarbige Ebene fuer Themed Icons (ab Android 13): Kochmuetze.
+     Nur die Form zaehlt, die Farbe setzt der Launcher aus dem System-Theme. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.92"
+        android:scaleY="0.92"
+        android:translateY="2">
+        <!-- Haube mit drei ausgesparten Falten -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M38,67L38,55.954A11,11 0 1 1 41.85,34.376A13,13 0 0 1 66.15,34.376A11,11 0 1 1 70,55.954L70,67ZM45,54A2,2 0 0 1 49,54L49,62A2,2 0 0 1 45,62ZM52,51A2,2 0 0 1 56,51L56,62A2,2 0 0 1 52,62ZM59,54A2,2 0 0 1 63,54L63,62A2,2 0 0 1 59,62Z" />
+        <!-- Bund -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M41,70.5L67,70.5A3,3 0 0 1 70,73.5L70,75.5A3,3 0 0 1 67,78.5L41,78.5A3,3 0 0 1 38,75.5L38,73.5A3,3 0 0 1 41,70.5Z" />
+    </group>
+</vector>
