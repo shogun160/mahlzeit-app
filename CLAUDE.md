@@ -48,7 +48,7 @@ android/                    ← Capacitor-generiert, meist nicht direkt editiere
   app/src/main/res/         ← Icons, Splash, styles.xml, strings.xml
   app/build.gradle          ← App-ID, Signing, SDK-Versionen, Flavors beta/stable
   keystore.properties       ← Signing-Zugangsdaten, nicht im git
-releases/                   ← Archiv der ausgelieferten APKs, nicht im git
+releases/                   ← ausgelieferte APKs (Stables + aktuelle Beta), nicht im git
 capacitor.config.json       ← App-ID, App-Name, Plugin-Config
 ```
 
@@ -85,7 +85,7 @@ cd ..
 cp android/app/build/outputs/apk/beta/release/app-beta-release.apk releases/mahlzeit-1.6.0-beta.apk
 ```
 
-`releases/` ist das Archiv aller ausgelieferten APKs und liegt bewusst **außerhalb der Git-Verwaltung** (16 MB pro Datei). Eine APK, die dort nicht liegt, gilt als nicht ausgeliefert.
+`releases/` ist die Ablage der ausgelieferten APKs und liegt bewusst **außerhalb der Git-Verwaltung** (16 MB pro Datei). Jede neue APK muss dorthin, sonst gilt sie als nicht ausgeliefert. Aufgehoben werden die Stables ab 1.6.0 und die aktuelle Beta; überholte Betas dürfen weg.
 
 Release-Builds sind signiert (Keystore über `android/keystore.properties`), laufen durch ProGuard (`minifyEnabled`, `shrinkResources`) und sind dadurch ~16 MB statt ~20 MB. **`assembleDebug` ist nicht der Auslieferungsweg** — die Debug-APK ist unsigniert, ungeschrumpft und baut beide Flavors gleichzeitig.
 
