@@ -2,7 +2,7 @@
 
 ## Was ist die App
 
-Meal-Planner für die Woche: verteilt Gerichte auf 7 Tage, zeigt Rezepte/Zutaten, führt eine Einkaufsliste. Umgesetzt als Web-App, per Capacitor 8 als Android-APK verpackt. Solo-Projekt, primär für Android (iOS technisch möglich, aktuell nicht gebaut).
+Meal-Planner für die Woche: verteilt Gerichte auf 7 Tage, zeigt Rezepte/Zutaten, führt eine Einkaufsliste. Umgesetzt als Web-App, per Capacitor 9 als Android-APK verpackt. Solo-Projekt, primär für Android (iOS technisch möglich, aktuell nicht gebaut).
 
 **Aktueller Status:** Rebuild abgeschlossen (PR #1, gemerged am 2026-07-26). `main` läuft auf der modularen Vite-Struktur (v2). Session-Handoffs unter [`docs/redesign/handoffs/`](docs/redesign/handoffs/) dokumentieren den Umbau, das ursprüngliche Rebuild-Design steht in [`docs/redesign/2026-07-25-rebuild-design.md`](docs/redesign/2026-07-25-rebuild-design.md).
 
@@ -167,5 +167,6 @@ Diese Regeln gelten übergreifend — nicht ändern ohne bewusste Rückfrage:
 - **Backlog:** [`docs/redesign/backlog.md`](docs/redesign/backlog.md)
 - **Feature-Design-Docs:** [`docs/redesign/2026-07-26-kalender-export-design.md`](docs/redesign/2026-07-26-kalender-export-design.md), [`docs/redesign/2026-07-26-onboarding-design.md`](docs/redesign/2026-07-26-onboarding-design.md)
 - **GitHub-Repo:** https://github.com/shogun160/mahlzeit-app
-- **Capacitor-Version:** 8.4.2 mit `@capawesome/capacitor-android-edge-to-edge-support@8.0.8`
-- **Android target SDK:** 36 (Android 16)
+- **Capacitor-Version:** 9.2.1 mit `@capawesome/capacitor-android-edge-to-edge-support@9.0.0` (dafür `SystemBars.insetsHandling: disable` in `capacitor.config.json`)
+- **Build-Werkzeuge:** Gradle 9.9.4, Android-Plugin 9.5.3. Gradle läuft mit dem Java aus Android Studio; das Java 21, das `@capacitor/filesystem` zum Übersetzen verlangt, holt es sich selbst nach `~/.gradle/jdks`
+- **Android target SDK:** 37 (Android 17), minSdk 26 (Android 8). Zugriffe ins lokale Netz brauchen ab 37 die Berechtigung `ACCESS_LOCAL_NETWORK` — Abfrage über `src/native/local-network.js`
